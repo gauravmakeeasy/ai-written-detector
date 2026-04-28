@@ -1,6 +1,7 @@
 # pip install streamlit
 import pickle
 
+import numpy as np
 import streamlit as st
 import string
 from spacy.lang.en.stop_words import STOP_WORDS as stopwords
@@ -115,15 +116,31 @@ def clean_text(text):
             text = text.replace(key, value)
     
     return text
+
+
+def sigmoid(x):
+    return 1.0 / (1.0 + np.exp(-x))
+
+
+def prediction_confidence(clf, X):
+    score = clf.decision_function(X)
+    if score.ndim == 1:
+        return sigmoid(score)[0]
+    return sigmoid(score[:, 0])[0]
+
+
 if input_:
         st.write(input_)
         input_= clean_text(input_)
         clf_svm = pickle.load(open('clf.pkl','rb'))
         tfidf = pickle.load(open('tfidf.pkl','rb'))
         text = tfidf.transform([input_])
-        result = clf_svm.predict(text)
-        if(result == 1):
+        result = int(clf_svm.predict(text)[0])
+        positive_confidence = prediction_confidence(clf_svm, text)
+        confidence = positive_confidence if result == 1 else 1.0 - positive_confidence
+        if result == 1:
             st.markdown("<h3>The text is likely written by AI</h3>", unsafe_allow_html=True)
         else:
             st.markdown("<h3>The text is likely written by Human</h3>", unsafe_allow_html=True)
+        st.markdown(f"<p>Confidence score: {confidence:.2%}</p>", unsafe_allow_html=True)
             

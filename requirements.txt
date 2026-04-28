@@ -1,0 +1,8 @@
+numpy
+pandas
+scikit-learn
+spacy
+streamlit
+flask
+skl2onnx
+onnx
